@@ -6,6 +6,7 @@ echo "starting vnc"
     -shared \
     -wait 50 \
     -rfbport 5900 \
+    -localhost \
     -nopw \
     2>/tmp/x11vnc_stderr.log) &
 

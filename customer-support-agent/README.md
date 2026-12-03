@@ -14,6 +14,8 @@ An advanced, fully customizable customer support chat interface powered by Claud
 
 ##  Getting Started
 
+Use Node.js 20.9 or later.
+
 1. Clone this repository
 2. Install dependencies: `npm install` (requires Node.js 20 or later; the app uses the Anthropic TypeScript SDK, `@anthropic-ai/sdk` v1.x)
 3. Set up your environment variables (see Configuration section)
@@ -26,11 +28,14 @@ Create a `.env.local` file in the root directory with the following variables:
 
 ```
 ANTHROPIC_API_KEY=your_anthropic_api_key
+DEMO_ACCESS_TOKEN=your_generated_64_character_hex_token
 BAWS_ACCESS_KEY_ID=your_aws_access_key
 BAWS_SECRET_ACCESS_KEY=your_aws_secret_key
 ```
 
-Note: We are adding a 'B' in front of the AWS environment variables for a reason that will be discussed later in the deployment section.
+Generate a 64-character token with `openssl rand -hex 32` and configure it as the server-side `DEMO_ACCESS_TOKEN`. Enter the same token when opening the demo. Use HTTPS when hosting the demo. The API allows 20 authenticated requests per minute per server process. Use a shared rate limit or a gateway quota for a replicated deployment.
+
+Amplify reserves the `AWS` prefix. This app reads the Bedrock credentials from `BAWS_ACCESS_KEY_ID` and `BAWS_SECRET_ACCESS_KEY` on the server.
 
 ##  How to Get Your Keys
 
@@ -156,67 +161,20 @@ export const themes = {
 ```
 You can add new themes or modify existing ones by adjusting the color values in this file.
 
-##  Deploy with AWS Amplify
+## Deploy with AWS Amplify
 
-To deploy this application using AWS Amplify, follow these steps:
+Use the [Amplify Gen 3 Next.js adapter](https://docs.aws.amazon.com/amplify/latest/userguide/ssr-amplify-support.html) with `customer-support-agent` as the app's root directory. The checked-in `amplify.jsonc` runs the app's build script through the adapter and publishes its `.amplify` output. If you have an existing Amplify Hosting app that uses `amplify.yml`, follow the [AWS migration guide](https://docs.aws.amazon.com/amplify/latest/userguide/migrate-app.html) before deploying this Next.js 16 application.
 
-1. Go to your AWS Console and select Amplify.
-2. Click on "Create new app" (image link to be added later).
-3. Select GitHub (or your preferred provider) as the source.
-4. Choose this repository.
-5. Edit the YAML file to contain:
+Before deploying, configure these values as secrets in the Amplify environment that will serve the app. Run the commands from `customer-support-agent` and use the name of your target environment in place of `production` when setting up preview or staging.
 
-   ```yaml
-   version: 1
-   frontend:
-     phases:
-       preBuild:
-         commands:
-           - npm ci --cache .npm --prefer-offline
-       build:
-         commands:
-           - npm run build # Next.js build runs first
-           - echo "ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY" >> .env
-           - echo "KNOWLEDGE_BASE_ID=$KNOWLEDGE_BASE_ID" >> .env
-           - echo "BAWS_ACCESS_KEY_ID=$BAWS_ACCESS_KEY_ID" >> .env
-           - echo "BAWS_SECRET_ACCESS_KEY=$BAWS_SECRET_ACCESS_KEY" >> .env
-     artifacts:
-       baseDirectory: .next
-       files:
-         - "**/*"
-     cache:
-       paths:
-         - .next/cache/**/*
-         - .npm/**/*
-   ```
+```bash
+aws amplifygen3 var set DEMO_ACCESS_TOKEN --secret --scope ALL --env production
+aws amplifygen3 var set ANTHROPIC_API_KEY --secret --scope ALL --env production
+aws amplifygen3 var set BAWS_ACCESS_KEY_ID --secret --scope ALL --env production
+aws amplifygen3 var set BAWS_SECRET_ACCESS_KEY --secret --scope ALL --env production
+```
 
-6. Choose to create a new service role or use an existing one. Refer to the "Service Role" section for more information.
-7. Click on "Advanced settings" and add your environmental variables:
-
-   ```
-   ANTHROPIC_API_KEY=your_anthropic_api_key
-   BAWS_ACCESS_KEY_ID=your_aws_access_key
-   BAWS_SECRET_ACCESS_KEY=your_aws_secret_key
-   ```
-   The reason we are adding a 'B' in front of the keys here is because AWS doesn't allow keys in Amplify to start with "AWS".
-
-8. Click "Save and deploy" to start the deployment process.
-
-Your application will now be deployed using AWS Amplify.
-
-
-### Service Role
-
-Once your application is deployed, if you selected to create a new service role:
-
-1. Go to your deployments page
-2. Select the deployment you just created
-3. Click on "App settings"
-4. Copy the Service role ARN
-5. Go to the IAM console and find this role
-6. Attach the "AmazonBedrockFullAccess" policy to the role
-
-This ensures that your Amplify app has the necessary permissions to interact with Amazon Bedrock.
+Each command prompts for its value. Generate the access token as described in Configuration. The `ALL` scope makes these variables available to the Amplify server runtime as well as the Amplify-hosted build. Keep the values in [Amplify's secret settings](https://docs.aws.amazon.com/cli/latest/reference/amplifygen3/var/set.html) and use AWS credentials with retrieval access limited to the Bedrock knowledge bases this application uses.
 
 ##  Customized Deployment and Development
 This project now supports flexible deployment and development configurations, allowing you to include or exclude specific components (left sidebar, right sidebar) based on your needs.

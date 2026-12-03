@@ -1,6 +1,7 @@
 // app/api/finance/route.ts
 import { NextRequest } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
+import { authorizeDemoRequest } from "@/app/demo-access";
 import type { ChartData } from "@/types/chart";
 
 // Initialize the Anthropic client
@@ -8,7 +9,7 @@ const client = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
 });
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 // Helper to validate base64
 const isValidBase64 = (str: string) => {
@@ -91,6 +92,9 @@ const tools: Anthropic.Tool[] = [
 ];
 
 export async function POST(req: NextRequest) {
+  const denied = authorizeDemoRequest(req);
+  if (denied) return denied;
+
   try {
     const { messages, fileData, model } = await req.json();
 
