@@ -66,8 +66,10 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 - **Backend**:
   - Next.js API Routes
-  - Edge Runtime
+  - Node.js runtime for `/api/finance`
   - Anthropic SDK
+
+Deploy the app to a host that supports the Next.js Node.js runtime. The finance endpoint requires Node.js cryptography for access-token verification and cannot run on an Edge-only deployment.
 
 ## Usage Examples
 
