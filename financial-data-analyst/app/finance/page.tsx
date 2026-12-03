@@ -1,6 +1,8 @@
 // app/finance/page.tsx
 "use client";
 
+import { useDemoAccess } from "@/components/DemoAccessGate";
+
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -195,6 +197,7 @@ const ChartPagination = ({
 );
 
 export default function AIChat() {
+  const demoAccess = useDemoAccess();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -441,9 +444,15 @@ export default function AIChat() {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${demoAccess.token}`,
         },
         body: JSON.stringify(requestBody),
       });
+
+      if (response.status === 401) {
+        demoAccess.reject();
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);

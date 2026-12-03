@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { authorizeDemoRequest } from "@/app/demo-access";
 import { z } from "zod";
 import { retrieveContext, RAGSource } from "@/app/lib/utils";
 import crypto from "crypto";
@@ -62,6 +63,9 @@ const logTimestamp = (label: string, start: number) => {
 
 // Main POST request handler
 export async function POST(req: Request) {
+  const denied = authorizeDemoRequest(req);
+  if (denied) return denied;
+
   const apiStart = performance.now();
   const measureTime = (label: string) => logTimestamp(label, apiStart);
 

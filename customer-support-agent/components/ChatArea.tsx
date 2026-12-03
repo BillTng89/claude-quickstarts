@@ -1,12 +1,13 @@
 "use client";
 
+import { useDemoAccess } from "@/components/DemoAccessGate";
+
 import { useEffect, useRef, useState } from "react";
 import config from "@/config";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import ReactMarkdown from "react-markdown";
 import rehypeHighlight from "rehype-highlight";
-import rehypeRaw from "rehype-raw";
 import {
   HandHelping,
   WandSparkles,
@@ -180,7 +181,7 @@ const MessageContent = ({
 
   return (
     <>
-      <ReactMarkdown rehypePlugins={[rehypeRaw, rehypeHighlight]}>
+      <ReactMarkdown rehypePlugins={[rehypeHighlight]} skipHtml>
         {parsed.response || content}
       </ReactMarkdown>
       {parsed.redirect_to_agent && (
@@ -298,6 +299,7 @@ const ConversationHeader: React.FC<ConversationHeaderProps> = ({
 );
 
 function ChatArea() {
+  const demoAccess = useDemoAccess();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -446,7 +448,10 @@ function ChatArea() {
       const startTime = performance.now();
       const response = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${demoAccess.token}`,
+        },
         body: JSON.stringify({
           messages: [...messages, userMessage],
           model: selectedModel,
@@ -459,6 +464,11 @@ function ChatArea() {
       logDuration("Network Duration", responseReceived - startTime);
 
       decodeDebugData(response);
+
+      if (response.status === 401) {
+        demoAccess.reject();
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(`API request failed with status ${response.status}`);
