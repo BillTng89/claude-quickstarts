@@ -14,6 +14,8 @@ An advanced, fully customizable customer support chat interface powered by Claud
 
 ##  Getting Started
 
+Use Node.js 20.9 or later.
+
 1. Clone this repository
 2. Install dependencies: `npm install`
 3. Set up your environment variables (see Configuration section)
@@ -26,9 +28,12 @@ Create a `.env.local` file in the root directory with the following variables:
 
 ```
 ANTHROPIC_API_KEY=your_anthropic_api_key
+DEMO_ACCESS_TOKEN=your_generated_64_character_hex_token
 BAWS_ACCESS_KEY_ID=your_aws_access_key
 BAWS_SECRET_ACCESS_KEY=your_aws_secret_key
 ```
+
+Generate a 64-character token with `openssl rand -hex 32` and configure it as the server-side `DEMO_ACCESS_TOKEN`. Enter the same token when opening the demo. Use HTTPS when hosting the demo. The API allows 20 authenticated requests per minute per server process. Use a shared rate limit or a gateway quota for a replicated deployment.
 
 Note: We are adding a 'B' in front of the AWS environment variables for a reason that will be discussed later in the deployment section.
 
@@ -158,7 +163,9 @@ You can add new themes or modify existing ones by adjusting the color values in 
 
 ##  Deploy with AWS Amplify
 
-To deploy this application using AWS Amplify, follow these steps:
+For Next.js 16, use an Amplify adapter that supports Next.js 16. The legacy Amplify Hosting compute setup caps support at Next.js 15. Configure the server-side access token in your hosting environment.
+
+For reference, the repository’s original Amplify Hosting configuration is shown below.
 
 1. Go to your AWS Console and select Amplify.
 2. Click on "Create new app" (image link to be added later).
@@ -177,6 +184,7 @@ To deploy this application using AWS Amplify, follow these steps:
          commands:
            - npm run build # Next.js build runs first
            - echo "ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY" >> .env
+           - echo "DEMO_ACCESS_TOKEN=$DEMO_ACCESS_TOKEN" >> .env
            - echo "KNOWLEDGE_BASE_ID=$KNOWLEDGE_BASE_ID" >> .env
            - echo "BAWS_ACCESS_KEY_ID=$BAWS_ACCESS_KEY_ID" >> .env
            - echo "BAWS_SECRET_ACCESS_KEY=$BAWS_SECRET_ACCESS_KEY" >> .env

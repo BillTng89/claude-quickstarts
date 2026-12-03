@@ -8,6 +8,7 @@ frontend:
       commands:
         - npm run build # Next.js build runs first
         - echo "ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY" >> .env
+        - echo "DEMO_ACCESS_TOKEN=$DEMO_ACCESS_TOKEN" >> .env
         - echo "KNOWLEDGE_BASE_ID=$KNOWLEDGE_BASE_ID" >> .env
         - echo "BAWS_ACCESS_KEY_ID=$BAWS_ACCESS_KEY_ID" >> .env
         - echo "BAWS_SECRET_ACCESS_KEY=$BAWS_SECRET_ACCESS_KEY" >> .env

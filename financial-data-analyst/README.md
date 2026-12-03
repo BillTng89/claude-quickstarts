@@ -23,7 +23,7 @@ A sophisticated Next.js application that combines Claude's capabilities with int
 
 ### Prerequisites
 
-- Node.js 18+ installed
+- Node.js 20.9 or later
 - Claude API key (For Claude integration)
 
 ### Installation
@@ -42,7 +42,10 @@ npm install
 3. Create a `.env.local` file in the root directory:
 ```env
 ANTHROPIC_API_KEY=your_api_key_here
+DEMO_ACCESS_TOKEN=your_generated_64_character_hex_token
 ```
+
+Generate a 64-character token with `openssl rand -hex 32` and configure it as the server-side `DEMO_ACCESS_TOKEN`. Enter the same token when opening the demo. Use HTTPS when hosting the demo. The API allows 20 authenticated requests per minute per server process. Use a shared rate limit or a gateway quota for a replicated deployment.
 
 4. Run the development server:
 ```bash
@@ -54,7 +57,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 ## Technology Stack
 
 - **Frontend**:
-  - Next.js 14
+  - Next.js 16
   - React
   - TailwindCSS
   - Shadcn/ui Components
